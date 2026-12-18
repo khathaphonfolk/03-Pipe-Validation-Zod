@@ -1,0 +1,72 @@
+@host = http://localhost:3000/v1
+
+### 1. [ผ่าน] ดูรายการอุปกรณ์ทั้งหมด (default page=1, limit=10)
+GET {{host}}/equipments
+
+### 2. [ผ่าน] กรองตามหมวดหมู่และแบ่งหน้า
+GET {{host}}/equipments?category=laptop&page=1&limit=5
+
+### 3. [ผิด] ส่ง category ไม่อยู่ในรายการที่กำหนด -> คาดหวัง 400
+GET {{host}}/equipments?category=drone
+
+### 4. [ผิด] ส่ง page ติดลบ -> คาดหวัง 400
+GET {{host}}/equipments?page=-1
+
+### 5. [ผิด] ส่ง limit เกิน 50 -> คาดหวัง 400
+GET {{host}}/equipments?limit=100
+
+### 6. [ผิด] ค้นหาโดยไม่ส่ง q -> คาดหวัง 400
+GET {{host}}/equipments/search
+
+### 7. [ผ่าน] สร้างอุปกรณ์ใหม่ (status repair และ pricePerDay เป็น 0)
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "Canon EOS R5",
+  "category": "camera",
+  "status": "repair",
+  "pricePerDay": 0,
+  "year": 2567
+}
+
+### 8. [ผิด] status เป็น repair แต่ pricePerDay ไม่เป็น 0 -> คาดหวัง 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "อุปกรณ์ซ่อมแต่คิดราคา",
+  "category": "laptop",
+  "status": "repair",
+  "pricePerDay": 300,
+  "year": 2567
+}
+
+### 9. [ผิด] ส่งข้อมูลขาด/ชนิดผิด/ปีนอกช่วง -> คาดหวัง 400
+POST {{host}}/equipments
+Content-Type: application/json
+
+{
+  "name": "",
+  "category": "unknown",
+  "status": "available",
+  "pricePerDay": -50,
+  "year": 2400
+}
+
+### 10. [ผิด] PATCH ส่งอ็อบเจกต์ว่าง {} -> คาดหวัง 400
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{}
+
+### 11. [ผ่าน] PATCH แก้ไขบางฟิลด์
+PATCH {{host}}/equipments/1
+Content-Type: application/json
+
+{
+  "pricePerDay": 550
+}
+
+### 12. [ผิด] ลบอุปกรณ์ที่ไม่มีอยู่จริง -> คาดหวัง 404
+DELETE {{host}}/equipments/999

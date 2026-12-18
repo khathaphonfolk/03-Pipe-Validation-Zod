@@ -1,0 +1,55 @@
+@host = http://localhost:3000/v1
+
+### 1. ดูรายการอาหารทั้งหมด (ค่าเริ่มต้น page=1, limit=10) -> คาดหวัง 200
+GET {{host}}/menus
+
+### 2. กรองตาม shop และ maxPrice พร้อมกัน -> คาดหวัง 200
+GET {{host}}/menus?shop=ลุงชัย&maxPrice=50
+
+### 3. ค้นหาจากชื่ออาหารและชื่อร้าน (ไม่แยกตัวพิมพ์ใหญ่เล็ก) -> คาดหวัง 200
+GET {{host}}/menus/search?q=NOODLE
+
+### 4. ดูรายการอาหารรายตัว -> คาดหวัง 200
+GET {{host}}/menus/1
+
+### 5. สร้างรายการอาหารใหม่ -> คาดหวัง 201
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "ข้าวผัดกุ้ง",
+  "shop": "ครัวป้าศรี",
+  "category": "rice",
+  "price": 60,
+  "spicyLevel": 1
+}
+
+### 6. แก้ไขข้อมูลบางส่วนของรายการอาหาร -> คาดหวัง 200
+PATCH {{host}}/menus/1
+Content-Type: application/json
+
+{
+  "price": 60,
+  "spicyLevel": 2
+}
+
+### 7. ลบรายการอาหาร -> คาดหวัง 204
+DELETE {{host}}/menus/11
+
+### 8. [ข้อมูลผิด] maxPrice ติดลบ / ไม่ใช่จำนวนเต็ม -> คาดหวัง 400
+GET {{host}}/menus?maxPrice=-5
+
+### 9. [ข้อมูลผิด] สร้างเมนูด้วย spicyLevel เกิน 5 -> คาดหวัง 400
+POST {{host}}/menus
+Content-Type: application/json
+
+{
+  "name": "เมนูทดสอบเผ็ดจัด",
+  "shop": "ร้านทดสอบ",
+  "category": "rice",
+  "price": 50,
+  "spicyLevel": 9
+}
+
+### 10. [ไม่พบข้อมูล] ไม่พบเมนูรหัส 999 -> คาดหวัง 404
+GET {{host}}/menus/999
